@@ -1,15 +1,15 @@
 #!/usr/bin/osascript -l JavaScript
-// <xbar.title>Hitster Jaar</xbar.title>
+// <xbar.title>Yearbeat</xbar.title>
 // <xbar.desc>Shows the original release year of the song currently playing on Spotify (via MusicBrainz).</xbar.desc>
 // <xbar.author>Frans Oudelaar</xbar.author>
-// <xbar.abouturl>https://github.com/fransoudelaar/hitster-jaar</xbar.abouturl>
+// <xbar.abouturl>https://github.com/fransoudelaar/yearbeat</xbar.abouturl>
 // <swiftbar.hideRunInTerminal>true</swiftbar.hideRunInTerminal>
 // <swiftbar.hideDisablePlugin>true</swiftbar.hideDisablePlugin>
 ObjC.import('Foundation');
 
-const UA = 'hitster-jaar/1.0 ( https://github.com/fransoudelaar/hitster-jaar )';
-const CACHE = $.NSHomeDirectory().js + '/Library/Caches/hitster-jaar.json';
-const QUIZ_FLAG = $.NSHomeDirectory().js + '/Library/Caches/hitster-jaar.quiz';
+const UA = 'yearbeat/1.0 ( https://github.com/fransoudelaar/yearbeat )';
+const CACHE = $.NSHomeDirectory().js + '/Library/Caches/yearbeat.json';
+const QUIZ_FLAG = $.NSHomeDirectory().js + '/Library/Caches/yearbeat.quiz';
 const app = Application.currentApplication();
 app.includeStandardAdditions = true;
 

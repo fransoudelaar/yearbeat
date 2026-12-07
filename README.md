@@ -1,8 +1,8 @@
-# 🎄 Hitster Jaar
+# 🎄 Yearbeat
 
-Practicing for [Hitster](https://hitstergame.com)? Hitster Jaar shows the **original release year** of the song you're playing on Spotify, so you pick up release years while you work.
+Practicing for [Hitster](https://hitstergame.com)? Yearbeat shows the **original release year** of the song you're playing on Spotify, so you pick up release years while you work.
 
-Spotify often shows the year of a remaster or compilation (*Hotel California – 2013 Remaster*), but Hitster uses the original release year (1976). That's why Hitster Jaar looks up the earliest release year on [MusicBrainz](https://musicbrainz.org).
+Spotify often shows the year of a remaster or compilation (*Hotel California – 2013 Remaster*), but Hitster uses the original release year (1976). That's why Yearbeat looks up the earliest release year on [MusicBrainz](https://musicbrainz.org).
 
 There are two versions:
 
@@ -18,8 +18,8 @@ Shows `🎵 1976` in your menu bar. You don't need a Spotify developer account, 
 2. Download the plugin into your SwiftBar plugin folder and make it executable:
    ```bash
    mkdir -p ~/SwiftBar
-   curl -o ~/SwiftBar/hitster-jaar.5s.js https://raw.githubusercontent.com/fransoudelaar/hitster-jaar/main/swiftbar/hitster-jaar.5s.js
-   chmod +x ~/SwiftBar/hitster-jaar.5s.js
+   curl -o ~/SwiftBar/yearbeat.5s.js https://raw.githubusercontent.com/fransoudelaar/yearbeat/main/swiftbar/yearbeat.5s.js
+   chmod +x ~/SwiftBar/yearbeat.5s.js
    ```
 3. Start SwiftBar and choose `~/SwiftBar` as the plugin folder. The first time, macOS asks whether SwiftBar may control Spotify. Click **OK**.
 
@@ -27,7 +27,7 @@ Shows `🎵 1976` in your menu bar. You don't need a Spotify developer account, 
 
 ## 2. Web app (Mac, Windows, iPhone, Android)
 
-👉 **https://fransoudelaar.github.io/hitster-jaar/** ([try the demo](https://fransoudelaar.github.io/hitster-jaar/?demo))
+👉 **https://fransoudelaar.github.io/yearbeat/** ([try the demo](https://fransoudelaar.github.io/yearbeat/?demo))
 
 Shows the year in big digits, with the album cover. On iPhone, use *Share → Add to Home Screen* to use it like an app.
 
@@ -45,7 +45,7 @@ Tap a hidden part to reveal it. It hides again when the next song starts.
 Spotify lets at most 5 people use a developer app, so everyone creates their own (free) Spotify app once. It takes about 2 minutes and requires Spotify Premium:
 
 1. Go to [developer.spotify.com/dashboard](https://developer.spotify.com/dashboard) and click **Create app**.
-2. Enter a name, tick **Web API**, and set the Redirect URI to `https://fransoudelaar.github.io/hitster-jaar/`
+2. Enter a name, tick **Web API**, and set the Redirect URI to `https://fransoudelaar.github.io/yearbeat/`
 3. Copy the **Client ID**, paste it into the web app and log in.
 
 Your data stays in your own browser. There's no server, and the app only talks to Spotify and MusicBrainz.
@@ -65,4 +65,4 @@ Usually it's right, but not always. MusicBrainz sometimes knows a demo or early 
 
 ---
 
-Made with ❤️ and GitHub Copilot. Release data from [MusicBrainz](https://musicbrainz.org) (CC0).
+Made with ❤️ and GitHub Copilot. Release data from [MusicBrainz](https://musicbrainz.org) (CC0). Not affiliated with Hitster or Spotify.

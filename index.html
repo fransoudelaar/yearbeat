@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>Hitster Jaar</title>
+<title>Yearbeat</title>
 <style>
   :root { color-scheme: dark; }
   body { margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center;
@@ -36,9 +36,9 @@ const SCOPES = 'user-read-currently-playing user-read-playback-state';
 const REDIRECT_URI = location.origin + location.pathname;
 const app = document.getElementById('app');
 const store = {
-  get: k => localStorage.getItem('hj_' + k),
-  set: (k, v) => localStorage.setItem('hj_' + k, v),
-  del: k => localStorage.removeItem('hj_' + k),
+  get: k => localStorage.getItem('yb_' + k),
+  set: (k, v) => localStorage.setItem('yb_' + k, v),
+  del: k => localStorage.removeItem('yb_' + k),
 };
 
 // ---------- Spotify auth (PKCE) ----------
@@ -120,7 +120,7 @@ async function originalYear(track) {
 // ---------- UI ----------
 function setupScreen(msg = '') {
   app.innerHTML = `
-    <h1>🎄 Hitster Jaar</h1>
+    <h1>🎄 Yearbeat</h1>
     <p>Maak een app aan op <a href="https://developer.spotify.com/dashboard" target="_blank">developer.spotify.com/dashboard</a>
        (vink <b>Web API</b> aan) en voeg deze Redirect URI toe:</p>
     <p><code>${REDIRECT_URI}</code></p>
