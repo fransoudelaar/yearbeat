@@ -34,13 +34,13 @@ There are two ways to use it. You **don't need to download or clone this reposit
 
 ### Quiz mode
 
-Click `🎵` → **🙈 Quizmodus** and choose a level, based on the Hitster rules:
+Click `🎵` → **🙈 Quiz mode** and choose a level, based on the Hitster rules:
 
 | Level | Menu bar shows | How to reveal |
 |---|---|---|
-| **Raad alles** (guess everything) | `🎵 ?` | Title and artist under *Onthul nummer*, year under *Onthul jaartal* |
-| **Raad alleen het jaar** (guess the year) | `🎵 ?` | Year under *Onthul jaartal* |
-| **Uit** (off) | `🎵 1973` | |
+| **Guess everything** | `🎵 ?` | Title and artist under *Reveal song*, year under *Reveal year* |
+| **Guess the year only** | `🎵 ?` | Year under *Reveal year* |
+| **Off** | `🎵 1973` | |
 
 ### Uninstall
 
@@ -71,17 +71,17 @@ Your data stays in your own browser. There's no server, and the app only talks t
 ### Quiz mode
 
 The 🙈 button at the bottom switches between:
-- **Quiz: raad alles** (guess everything): title, artist, cover and year are hidden.
-- **Quiz: raad het jaar** (guess the year): only the year is hidden.
-- **Quizmodus: uit** (off)
+- **Quiz: guess everything**: title, artist, cover and year are hidden.
+- **Quiz: guess the year**: only the year is hidden.
+- **Quiz mode: off**
 
 Tap a hidden part to reveal it. Everything is hidden again when the next song starts.
 
 ## How accurate is the year?
 
-Usually it's right, but not always. MusicBrainz sometimes knows a demo or early release that came out before the official single. In the web app, the small text under the year shows both Spotify's album year and the MusicBrainz year. In the menu bar, click *Bekijk op MusicBrainz* (view on MusicBrainz).
+Usually it's right, but not always. MusicBrainz sometimes knows a demo or early release that came out before the official single. In the web app, the small text under the year shows both Spotify's album year and the MusicBrainz year. In the menu bar, click *View on MusicBrainz*.
 
-> The app interface is in Dutch; the years are universal. 🇳🇱
+> The interface is in Dutch if your Mac or browser is set to Dutch, English otherwise. In the web app you can force a language with `?lang=en` or `?lang=nl`.
 
 ## For developers
 

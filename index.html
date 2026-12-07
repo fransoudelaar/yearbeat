@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="nl">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -36,6 +36,29 @@
 const SCOPES = 'user-read-currently-playing user-read-playback-state';
 const REDIRECT_URI = location.origin + location.pathname;
 const app = document.getElementById('app');
+
+// ---------- Language: Dutch for Dutch browsers, English otherwise. Override with ?lang=en or ?lang=nl ----------
+const LANG = (new URLSearchParams(location.search).get('lang')
+  || (navigator.languages || [navigator.language]).find(l => /^(nl|en)\b/i.test(l)) || 'en').slice(0, 2).toLowerCase();
+const T = {
+  en: {
+    setup: 'Create an app at <a href="https://developer.spotify.com/dashboard" target="_blank">developer.spotify.com/dashboard</a> (tick <b>Web API</b>) and add this Redirect URI:',
+    login: 'Log in with Spotify', demo: 'Try the demo first', tokenError: 'Token error: ',
+    waiting: 'Waiting for Spotify…', nothing: 'Nothing is playing', looking: 'Looking up the original year on MusicBrainz…',
+    notFound: 'not found',
+    quizOff: '🙈 Quiz mode: off', quizAll: '🙈 Quiz: guess everything', quizYear: '🙈 Quiz: guess the year',
+    hintAll: 'Guess the title, artist and year. Tap to reveal.', hintYear: 'Guess the year. Tap the question mark to reveal.',
+  },
+  nl: {
+    setup: 'Maak een app aan op <a href="https://developer.spotify.com/dashboard" target="_blank">developer.spotify.com/dashboard</a> (vink <b>Web API</b> aan) en voeg deze Redirect URI toe:',
+    login: 'Inloggen met Spotify', demo: 'Bekijk eerst een demo', tokenError: 'Token-fout: ',
+    waiting: 'Wachten op Spotify…', nothing: 'Er speelt niets', looking: 'Origineel jaar opzoeken in MusicBrainz…',
+    notFound: 'niet gevonden',
+    quizOff: '🙈 Quizmodus: uit', quizAll: '🙈 Quiz: raad alles', quizYear: '🙈 Quiz: raad het jaar',
+    hintAll: 'Raad titel, artiest en jaar. Tik om te onthullen.', hintYear: 'Raad het jaar. Tik op het vraagteken om te onthullen.',
+  },
+}[LANG === 'nl' ? 'nl' : 'en'];
+document.documentElement.lang = LANG === 'nl' ? 'nl' : 'en';
 const store = {
   get: k => localStorage.getItem('yb_' + k),
   set: (k, v) => localStorage.setItem('yb_' + k, v),
@@ -60,7 +83,7 @@ async function tokenRequest(params) {
     method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
     body: new URLSearchParams({ client_id: store.get('client_id'), ...params }),
   });
-  if (!res.ok) throw new Error('Token-fout: ' + await res.text());
+  if (!res.ok) throw new Error(T.tokenError + await res.text());
   const t = await res.json();
   store.set('access', t.access_token);
   if (t.refresh_token) store.set('refresh', t.refresh_token);
@@ -122,13 +145,12 @@ async function originalYear(track) {
 function setupScreen(msg = '') {
   app.innerHTML = `
     <h1>🎧 Yearbeat</h1>
-    <p>Maak een app aan op <a href="https://developer.spotify.com/dashboard" target="_blank">developer.spotify.com/dashboard</a>
-       (vink <b>Web API</b> aan) en voeg deze Redirect URI toe:</p>
+    <p>${T.setup}</p>
     <p><code>${REDIRECT_URI}</code></p>
     <input id="cid" placeholder="Client ID" value="${store.get('client_id') || ''}">
-    <button id="go">Inloggen met Spotify</button>
+    <button id="go">${T.login}</button>
     <p style="color:#e66">${msg}</p>
-    <p><a href="?demo" style="color:#aaa">Bekijk eerst een demo</a></p>`;
+    <p><a href="?demo" style="color:#aaa">${T.demo}</a></p>`;
   const cid = document.getElementById('cid'), go = document.getElementById('go');
   const validate = () => { go.disabled = !/^[0-9a-f]{32}$/i.test(cid.value.trim()); };
   cid.oninput = validate;
@@ -142,7 +164,7 @@ function setupScreen(msg = '') {
 function playerScreen() {
   app.innerHTML = `
     <div id="song"><img id="cover" hidden>
-      <div id="track">Wachten op Spotify…</div>
+      <div id="track">${T.waiting}</div>
       <div id="artist"></div></div>
     <div id="yearbox"><div id="year" class="pending">····</div>
       <div id="detail"></div></div>
@@ -160,9 +182,9 @@ function playerScreen() {
 
 // Follows the Hitster rules: guess everything (title, artist and year), or only the year.
 const QUIZ_MODES = [
-  { id: 'off', label: '🙈 Quizmodus: uit', classes: '', hint: '' },
-  { id: 'all', label: '🙈 Quiz: raad alles', classes: 'quiz-song quiz-year', hint: 'Raad titel, artiest en jaar. Tik om te onthullen.' },
-  { id: 'year', label: '🙈 Quiz: raad het jaar', classes: 'quiz-year', hint: 'Raad het jaar. Tik op het vraagteken om te onthullen.' },
+  { id: 'off', label: T.quizOff, classes: '', hint: '' },
+  { id: 'all', label: T.quizAll, classes: 'quiz-song quiz-year', hint: T.hintAll },
+  { id: 'year', label: T.quizYear, classes: 'quiz-year', hint: T.hintYear },
 ];
 let quizMode = 'off';
 
@@ -204,7 +226,7 @@ function show(t) {
   currentId = null;
   document.getElementById('year').textContent = '····';
   document.getElementById('year').className = 'pending';
-  document.getElementById('track').textContent = 'Er speelt niets';
+  document.getElementById('track').textContent = T.nothing;
   document.getElementById('artist').textContent = '';
   document.getElementById('detail').textContent = '';
   document.getElementById('cover').hidden = true;
@@ -222,7 +244,7 @@ async function onTrack(t) {
   cover.hidden = !cover.src;
   $('year').className = 'pending';
   $('year').textContent = albumYear ?? '····';
-  $('detail').textContent = 'Origineel jaar opzoeken in MusicBrainz…';
+  $('detail').textContent = T.looking;
 
   let year = cache[t.id];
   if (!year) {
@@ -236,7 +258,7 @@ async function onTrack(t) {
   const best = year && albumYear ? Math.min(year, albumYear) : (year || albumYear);
   $('year').textContent = best ?? '?';
   $('year').className = '';
-  $('detail').textContent = `Album (${t.album.name}): ${albumYear ?? '?'} · MusicBrainz: ${year ?? 'niet gevonden'}`;
+  $('detail').textContent = `Album (${t.album.name}): ${albumYear ?? '?'} · MusicBrainz: ${year ?? T.notFound}`;
 }
 
 // ---------- start ----------

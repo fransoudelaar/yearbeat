@@ -55,11 +55,19 @@ function lookupYear(title, artist) {
   return undefined;
 }
 
-const QUIZ_MODES = [
-  ['off', 'Uit'],
-  ['all', 'Raad alles (titel, artiest en jaar)'],
-  ['year', 'Raad alleen het jaar'],
-];
+// Dutch when macOS prefers Dutch over English, English otherwise.
+const LANG = (ObjC.deepUnwrap($.NSLocale.preferredLanguages) || []).map(String).find(l => /^(nl|en)\b/i.test(l)) || 'en';
+const T = /^nl/i.test(LANG) ? {
+  off: 'Uit', all: 'Raad alles (titel, artiest en jaar)', year: 'Raad alleen het jaar', quiz: '🙈 Quizmodus',
+  notRunning: 'Spotify is niet geopend', nothing: 'Er speelt niets', notMusic: 'Geen muzieknummer',
+  revealSong: 'Onthul nummer', revealYear: 'Onthul jaartal', notFound: 'Niet gevonden in MusicBrainz', view: 'Bekijk op MusicBrainz',
+} : {
+  off: 'Off', all: 'Guess everything (title, artist and year)', year: 'Guess the year only', quiz: '🙈 Quiz mode',
+  notRunning: 'Spotify is not open', nothing: 'Nothing is playing', notMusic: 'Not a music track',
+  revealSong: 'Reveal song', revealYear: 'Reveal year', notFound: 'Not found on MusicBrainz', view: 'View on MusicBrainz',
+};
+
+const QUIZ_MODES = [['off', T.off], ['all', T.all], ['year', T.year]];
 
 function getQuiz() {
   const s = $.NSString.stringWithContentsOfFileEncodingError(QUIZ_FLAG, $.NSUTF8StringEncoding, null);
@@ -75,7 +83,7 @@ function setQuiz(mode) {
 function quizMenu(current) {
   const self = $.NSProcessInfo.processInfo.environment.objectForKey('SWIFTBAR_PLUGIN_PATH');
   const script = self.isNil() ? null : self.js;
-  return ['---', '🙈 Quizmodus'].concat(QUIZ_MODES.map(([id, title]) =>
+  return ['---', T.quiz].concat(QUIZ_MODES.map(([id, title]) =>
     `--${title} | checked=${id === current}` +
     (script ? ` bash=${script} param1=quiz param2=${id} terminal=false refresh=true` : ''))).join('\n');
 }
@@ -84,13 +92,13 @@ function run(argv) {
   if (argv[0] === 'quiz') { setQuiz(argv[1]); return ''; }
   const quiz = getQuiz();
   const spotify = Application('Spotify');
-  if (!spotify.running()) return '🎵\n---\nSpotify is niet geopend\n' + quizMenu(quiz);
+  if (!spotify.running()) return '🎵\n---\n' + T.notRunning + '\n' + quizMenu(quiz);
   const state = spotify.playerState();
-  if (state === 'stopped') return '🎵\n---\nEr speelt niets\n' + quizMenu(quiz);
+  if (state === 'stopped') return '🎵\n---\n' + T.nothing + '\n' + quizMenu(quiz);
 
   const track = spotify.currentTrack;
   const id = track.id();
-  if (!id.startsWith('spotify:track:')) return '🎵\n---\nGeen muzieknummer\n' + quizMenu(quiz);
+  if (!id.startsWith('spotify:track:')) return '🎵\n---\n' + T.notMusic + '\n' + quizMenu(quiz);
   const name = track.name(), artist = track.artist();
 
   const cache = readCache();
@@ -108,10 +116,10 @@ function run(argv) {
   return [
     `🎵 ${quiz === 'off' ? label : '?'}${state === 'paused' ? ' ⏸' : ''}`,
     '---',
-    ...(quiz === 'all' ? ['Onthul nummer', ...song.map(l => '--' + l)] : song),
-    quiz !== 'off' ? `Onthul jaartal\n--${label}` : '',
-    year === null ? 'Niet gevonden in MusicBrainz | color=gray' : '',
-    `Bekijk op MusicBrainz | href=${mbUrl}`,
+    ...(quiz === 'all' ? [T.revealSong, ...song.map(l => '--' + l)] : song),
+    quiz !== 'off' ? `${T.revealYear}\n--${label}` : '',
+    year === null ? T.notFound + ' | color=gray' : '',
+    `${T.view} | href=${mbUrl}`,
     quizMenu(quiz),
   ].filter(Boolean).join('\n');
 }
