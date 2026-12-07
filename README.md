@@ -2,7 +2,7 @@
 
 Practicing for [Hitster](https://hitstergame.com)? Yearbeat shows the **original release year** of the song you're playing on Spotify, so you pick up release years while you work.
 
-Spotify often shows the year of a remaster or compilation (*Bohemian Rhapsody – Remastered 2011*), but Hitster uses the original release year (1975). That's why Yearbeat looks up the earliest release year on [MusicBrainz](https://musicbrainz.org).
+Spotify often shows the year of a remaster or compilation (*Bohemian Rhapsody – Remastered 2011*), but Hitster uses the original release year (1975). That's why Yearbeat looks up the earliest release year on [MusicBrainz](https://musicbrainz.org), and shows whichever is earlier: that year or Spotify's album year.
 
 ![Yearbeat in the Mac menu bar](docs/menubar.png)
 

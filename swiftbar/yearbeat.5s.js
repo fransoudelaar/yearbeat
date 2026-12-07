@@ -55,6 +55,15 @@ function lookupYear(title, artist) {
   return undefined;
 }
 
+// Spotify's album year from its public embed page (no login needed), or null.
+function spotifyAlbumYear(id) {
+  try {
+    const html = sh(`curl -s -m 5 -A 'Mozilla/5.0' ${q('https://open.spotify.com/embed/track/' + id.split(':').pop())}`);
+    const m = html.match(/"releaseDate":\{"isoString":"(\d{4})/);
+    return m ? parseInt(m[1], 10) : null;
+  } catch (e) { return null; }
+}
+
 // Dutch when macOS prefers Dutch over English, English otherwise.
 const LANG = (ObjC.deepUnwrap($.NSLocale.preferredLanguages) || []).map(String).find(l => /^(nl|en)\b/i.test(l)) || 'en';
 const T = /^nl/i.test(LANG) ? {
@@ -102,10 +111,14 @@ function run(argv) {
   const name = track.name(), artist = track.artist();
 
   const cache = readCache();
-  let year = cache[id];
+  const key = 'v2:' + id;
+  let year = cache[key];
   if (year === undefined) {
-    year = lookupYear(cleanTitle(name), artist);
-    if (year !== undefined) { cache[id] = year; writeCache(cache); }
+    // Like the web app: the earliest of MusicBrainz and Spotify's album year.
+    const mbYear = lookupYear(cleanTitle(name), artist);
+    const albumYear = spotifyAlbumYear(id);
+    year = mbYear && albumYear ? Math.min(mbYear, albumYear) : (mbYear || albumYear || mbYear);
+    if (mbYear !== undefined) { cache[key] = year; writeCache(cache); }
   }
 
   const label = year ? String(year) : (year === null ? '????' : '…');
