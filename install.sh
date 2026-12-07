@@ -52,3 +52,5 @@ open -g "swiftbar://refreshallplugins" 2>/dev/null || true
 echo ""
 echo "🎉 Done! Look for 🎵 in your menu bar and play a song in the Spotify app."
 echo "   If macOS asks whether SwiftBar may control Spotify, click OK."
+echo "   Don't see 🎵? Your menu bar may be full (icons hide behind the notch)."
+echo "   Hold ⌘ and drag other icons out of the menu bar to make room."

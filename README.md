@@ -30,6 +30,8 @@ There are two ways to use it. You **don't need to download or clone this reposit
 4. Play a song in the Spotify app. After a few seconds, `🎵 1973` appears in your menu bar.
 5. If macOS asks whether *SwiftBar* may control *Spotify*, click **OK**.
 
+**Don't see `🎵`?** On a MacBook with a notch, macOS hides menu bar icons that don't fit, without telling you. New icons are placed on the left, so they're the first to disappear. Hold `⌘` and drag other icons out of the menu bar to make room, or use a tool like [Ice](https://github.com/jordanbaird/Ice) to manage a crowded menu bar.
+
 ### Quiz mode
 
 Click `🎵` → **🙈 Quizmodus** and choose a level, based on the Hitster rules:
