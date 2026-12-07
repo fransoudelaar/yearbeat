@@ -18,6 +18,7 @@
   img { width: 140px; border-radius: 8px; margin-bottom: 1.5rem; }
   button, input { font-size: 1rem; padding: .6rem 1rem; border-radius: 8px; border: 1px solid #444; background: #222; color: #eee; }
   button { background: #1ed760; color: #000; border: 0; font-weight: 700; cursor: pointer; }
+  button:disabled { background: #2a2a2a; color: #666; cursor: not-allowed; }
   input { width: 100%; box-sizing: border-box; margin: .8rem 0; }
   code { background: #222; padding: .1rem .3rem; border-radius: 4px; }
   #hide { position: fixed; bottom: 1rem; right: 1rem; background: #333; color: #aaa; font-weight: 400; font-size: .8rem; }
@@ -128,8 +129,12 @@ function setupScreen(msg = '') {
     <button id="go">Inloggen met Spotify</button>
     <p style="color:#e66">${msg}</p>
     <p><a href="?demo" style="color:#aaa">Bekijk eerst een demo</a></p>`;
-  document.getElementById('go').onclick = () => {
-    store.set('client_id', document.getElementById('cid').value.trim());
+  const cid = document.getElementById('cid'), go = document.getElementById('go');
+  const validate = () => { go.disabled = !/^[0-9a-f]{32}$/i.test(cid.value.trim()); };
+  cid.oninput = validate;
+  validate();
+  go.onclick = () => {
+    store.set('client_id', cid.value.trim());
     login();
   };
 }
