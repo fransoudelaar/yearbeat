@@ -1,48 +1,68 @@
 # 🎄 Hitster Jaar
 
-Oefenen voor [Hitster](https://hitstergame.com)? Deze tool laat het **originele releasejaar** zien van het nummer dat je op Spotify luistert. Zo leer je ongemerkt jaartallen terwijl je werkt.
+Practicing for [Hitster](https://hitstergame.com)? Hitster Jaar shows the **original release year** of the song you're playing on Spotify, so you pick up release years while you work.
 
-Spotify toont vaak het jaar van een remaster of verzamelalbum (*Hotel California – 2013 Remaster*), terwijl Hitster het originele jaar gebruikt (1976). Daarom zoekt Hitster Jaar het vroegste releasejaar op in [MusicBrainz](https://musicbrainz.org).
+Spotify often shows the year of a remaster or compilation (*Hotel California – 2013 Remaster*), but Hitster uses the original release year (1976). That's why Hitster Jaar looks up the earliest release year on [MusicBrainz](https://musicbrainz.org).
 
-Er zijn twee varianten:
+There are two versions:
 
-## 1. Mac-menubalk (aanrader)
+| Mac menu bar | Web app |
+|---|---|
+| ![Menu bar](docs/swiftbar.png) | ![Web app](docs/web.png) |
 
-Toont `🎵 1976` in je menubalk. Je hebt geen Spotify-ontwikkelaarsaccount nodig, wel de Spotify-desktopapp.
+## 1. Mac menu bar (recommended)
 
-1. Installeer [SwiftBar](https://github.com/swiftbar/SwiftBar): `brew install --cask swiftbar`
-2. Download [`hitster-jaar.5s.js`](swiftbar/hitster-jaar.5s.js) naar je SwiftBar-pluginmap en maak het uitvoerbaar:
+Shows `🎵 1976` in your menu bar. You don't need a Spotify developer account, but you do need the Spotify desktop app.
+
+1. Install [SwiftBar](https://github.com/swiftbar/SwiftBar): `brew install --cask swiftbar`
+2. Download the plugin into your SwiftBar plugin folder and make it executable:
    ```bash
+   mkdir -p ~/SwiftBar
    curl -o ~/SwiftBar/hitster-jaar.5s.js https://raw.githubusercontent.com/fransoudelaar/hitster-jaar/main/swiftbar/hitster-jaar.5s.js
    chmod +x ~/SwiftBar/hitster-jaar.5s.js
    ```
-3. Start SwiftBar en kies `~/SwiftBar` als pluginmap. Bij de eerste keer vraagt macOS of SwiftBar Spotify mag aansturen: klik op **OK**.
+3. Start SwiftBar and choose `~/SwiftBar` as the plugin folder. The first time, macOS asks whether SwiftBar may control Spotify. Click **OK**.
 
-## 2. Webapp (Mac, Windows, iPhone, Android)
+**Quiz mode:** choose *🙈 Quizmodus aanzetten* in the menu. The menu bar then shows `🎵 ?`, and the year is tucked away under *Onthul jaartal* (reveal year).
 
-👉 **https://fransoudelaar.github.io/hitster-jaar/**
+## 2. Web app (Mac, Windows, iPhone, Android)
 
-Toont het jaartal groot in beeld, met albumhoes en een 🙈 quizmodus die titel en artiest vervaagt. Op je iPhone kun je hem via *Deel → Zet op beginscherm* als app gebruiken.
+👉 **https://fransoudelaar.github.io/hitster-jaar/** ([try the demo](https://fransoudelaar.github.io/hitster-jaar/?demo))
 
-Spotify laat elke ontwikkelaarsapp door maximaal 5 mensen gebruiken. Daarom maak je eenmalig je eigen (gratis) Spotify-app aan. Dat kost ongeveer 2 minuten en vereist Spotify Premium:
+Shows the year in big digits, with the album cover. On iPhone, use *Share → Add to Home Screen* to use it like an app.
 
-1. Ga naar [developer.spotify.com/dashboard](https://developer.spotify.com/dashboard) en klik **Create app**.
-2. Vul een naam in, vink **Web API** aan en zet als Redirect URI: `https://fransoudelaar.github.io/hitster-jaar/`
-3. Kopieer de **Client ID**, plak hem in de webapp en log in.
+**Quiz mode:** the 🙈 button switches between three modes:
+- **off**
+- **guess the year**: the year is hidden, just like in Hitster
+- **guess the song**: title, artist and cover are hidden
 
-Je gegevens blijven in je eigen browser: er is geen server, en de app praat alleen met Spotify en MusicBrainz.
+Tap a hidden part to reveal it. It hides again when the next song starts.
 
-### Lokaal draaien
+![Quiz mode](docs/web-quiz.png)
+
+### Setup
+
+Spotify lets at most 5 people use a developer app, so everyone creates their own (free) Spotify app once. It takes about 2 minutes and requires Spotify Premium:
+
+1. Go to [developer.spotify.com/dashboard](https://developer.spotify.com/dashboard) and click **Create app**.
+2. Enter a name, tick **Web API**, and set the Redirect URI to `https://fransoudelaar.github.io/hitster-jaar/`
+3. Copy the **Client ID**, paste it into the web app and log in.
+
+Your data stays in your own browser. There's no server, and the app only talks to Spotify and MusicBrainz.
+
+### Run locally
 
 ```bash
-./start.command   # opent http://127.0.0.1:8888/
+./start.command   # opens http://127.0.0.1:8888/
 ```
-Voeg dan `http://127.0.0.1:8888/` toe als Redirect URI in je Spotify-app.
+Then add `http://127.0.0.1:8888/` as a Redirect URI in your Spotify app.
 
-## Hoe betrouwbaar is het jaartal?
+## How accurate is the year?
 
-Meestal klopt het, maar niet altijd. MusicBrainz kent soms een demo of vroege release die eerder is dan de officiële single. Twijfel je, klik dan in het menu op *Bekijk op MusicBrainz*.
+Usually it's right, but not always. MusicBrainz sometimes knows a demo or early release that came out before the official single. If you're unsure, check *Bekijk op MusicBrainz* (view on MusicBrainz) in the menu.
+
+> The app interface is in Dutch; the years are universal. 🇳🇱
 
 ---
 
-Gemaakt met ❤️ en GitHub Copilot. Releasedata van [MusicBrainz](https://musicbrainz.org) (CC0).
+Made with ❤️ and GitHub Copilot. Release data from [MusicBrainz](https://musicbrainz.org) (CC0).

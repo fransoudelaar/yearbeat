@@ -1,6 +1,6 @@
 #!/usr/bin/osascript -l JavaScript
 // <xbar.title>Hitster Jaar</xbar.title>
-// <xbar.desc>Toont het originele releasejaar van het nummer dat nu op Spotify speelt (via MusicBrainz).</xbar.desc>
+// <xbar.desc>Shows the original release year of the song currently playing on Spotify (via MusicBrainz).</xbar.desc>
 // <xbar.author>Frans Oudelaar</xbar.author>
 // <xbar.abouturl>https://github.com/fransoudelaar/hitster-jaar</xbar.abouturl>
 // <swiftbar.hideRunInTerminal>true</swiftbar.hideRunInTerminal>
@@ -9,6 +9,7 @@ ObjC.import('Foundation');
 
 const UA = 'hitster-jaar/1.0 ( https://github.com/fransoudelaar/hitster-jaar )';
 const CACHE = $.NSHomeDirectory().js + '/Library/Caches/hitster-jaar.json';
+const QUIZ_FLAG = $.NSHomeDirectory().js + '/Library/Caches/hitster-jaar.quiz';
 const app = Application.currentApplication();
 app.includeStandardAdditions = true;
 
@@ -73,15 +74,22 @@ function run() {
   }
 
   const label = year ? String(year) : (year === null ? '????' : '…');
+  const quiz = $.NSFileManager.defaultManager.fileExistsAtPath(QUIZ_FLAG);
   const clean = s => s.replace(/\|/g, '/');
   const mbUrl = 'https://musicbrainz.org/search?type=recording&query=' +
     encodeURIComponent(`"${cleanTitle(name)}" AND artist:"${artist}"`);
   return [
-    `🎵 ${label}${state === 'paused' ? ' ⏸' : ''}`,
+    `🎵 ${quiz ? '?' : label}${state === 'paused' ? ' ⏸' : ''}`,
     '---',
     `${clean(name)}`,
     `${clean(artist)} | color=gray`,
     year === null ? 'Niet gevonden in MusicBrainz | color=gray' : '',
+    quiz ? 'Onthul jaartal' : '',
+    quiz ? `--${label}` : '',
     `Bekijk op MusicBrainz | href=${mbUrl}`,
+    '---',
+    quiz
+      ? `🙈 Quizmodus uitzetten | bash=/bin/rm param1=-f param2=${QUIZ_FLAG} terminal=false refresh=true`
+      : `🙈 Quizmodus aanzetten | bash=/usr/bin/touch param1=${QUIZ_FLAG} terminal=false refresh=true`,
   ].filter(Boolean).join('\n');
 }

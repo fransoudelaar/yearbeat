@@ -21,7 +21,12 @@
   input { width: 100%; box-sizing: border-box; margin: .8rem 0; }
   code { background: #222; padding: .1rem .3rem; border-radius: 4px; }
   #hide { position: fixed; bottom: 1rem; right: 1rem; background: #333; color: #aaa; font-weight: 400; font-size: .8rem; }
-  .blur #track, .blur #artist, .blur img, .blur #detail { filter: blur(12px); }
+  .quiz-song #song:not(.revealed) { filter: blur(18px); cursor: pointer; user-select: none; }
+  .quiz-song #song { transition: filter .3s; }
+  .quiz-year #yearbox:not(.revealed) { cursor: pointer; }
+  .quiz-year #yearbox:not(.revealed) > * { display: none; }
+  .quiz-year #yearbox:not(.revealed)::before { content: '?'; display: block; font-size: clamp(5rem, 25vw, 12rem); font-weight: 800; line-height: 1; color: #444; }
+  #hint { color: #666; font-size: .8rem; margin-top: 1.5rem; min-height: 1em; }
 </style>
 </head>
 <body>
@@ -121,7 +126,8 @@ function setupScreen(msg = '') {
     <p><code>${REDIRECT_URI}</code></p>
     <input id="cid" placeholder="Client ID" value="${store.get('client_id') || ''}">
     <button id="go">Inloggen met Spotify</button>
-    <p style="color:#e66">${msg}</p>`;
+    <p style="color:#e66">${msg}</p>
+    <p><a href="?demo" style="color:#aaa">Bekijk eerst een demo</a></p>`;
   document.getElementById('go').onclick = () => {
     store.set('client_id', document.getElementById('cid').value.trim());
     login();
@@ -130,13 +136,40 @@ function setupScreen(msg = '') {
 
 function playerScreen() {
   app.innerHTML = `
-    <img id="cover" hidden>
-    <div id="year" class="pending">····</div>
-    <div id="track">Wachten op Spotify…</div>
-    <div id="artist"></div>
-    <div id="detail"></div>
-    <button id="hide" title="Verberg titel en artiest om jezelf te testen">🙈 Quizmodus</button>`;
-  document.getElementById('hide').onclick = () => document.body.classList.toggle('blur');
+    <div id="song"><img id="cover" hidden>
+      <div id="track">Wachten op Spotify…</div>
+      <div id="artist"></div></div>
+    <div id="yearbox"><div id="year" class="pending">····</div>
+      <div id="detail"></div></div>
+    <div id="hint"></div>
+    <button id="hide"></button>`;
+  for (const id of ['song', 'yearbox']) {
+    const el = document.getElementById(id);
+    el.onclick = () => el.classList.add('revealed');
+  }
+  document.getElementById('hide').onclick = () => {
+    setQuiz(QUIZ_MODES[(QUIZ_MODES.findIndex(m => m.id === store.get('quiz')) + 1) % QUIZ_MODES.length].id);
+  };
+  setQuiz(store.get('quiz') || 'off');
+}
+
+const QUIZ_MODES = [
+  { id: 'off', label: '🙈 Quizmodus: uit', hint: '' },
+  { id: 'year', label: '🙈 Quiz: raad het jaar', hint: 'Tik op het jaartal om het te onthullen' },
+  { id: 'song', label: '🙈 Quiz: raad het nummer', hint: 'Tik op het nummer om het te onthullen' },
+];
+
+function setQuiz(id) {
+  const mode = QUIZ_MODES.find(m => m.id === id) || QUIZ_MODES[0];
+  store.set('quiz', mode.id);
+  document.body.className = mode.id === 'off' ? '' : 'quiz-' + mode.id;
+  document.getElementById('hide').textContent = mode.label;
+  document.getElementById('hint').textContent = mode.hint;
+  hideAgain();
+}
+
+function hideAgain() {
+  document.querySelectorAll('.revealed').forEach(el => el.classList.remove('revealed'));
 }
 
 const cache = JSON.parse(store.get('cache') || '{}');
@@ -171,6 +204,7 @@ function show(t) {
 
 async function onTrack(t) {
   currentId = t.id;
+  hideAgain();
   const albumYear = yearOf(t.album.release_date);
   const $ = id => document.getElementById(id);
   $('track').textContent = t.name;
@@ -208,6 +242,16 @@ async function onTrack(t) {
     history.replaceState(null, '', REDIRECT_URI);
   }
   if (params.get('error')) return setupScreen('Spotify: ' + params.get('error'));
+  if (params.has('demo')) {
+    playerScreen();
+    if (params.get('quiz')) setQuiz(params.get('quiz'));
+    return onTrack({
+      id: 'demo', name: 'Bohemian Rhapsody - Remastered 2011', artists: [{ name: 'Queen' }],
+      external_ids: { isrc: 'GBUM71029604' },
+      album: { name: 'A Night At The Opera (2011 Remaster)', release_date: '2011-01-01',
+        images: [{ url: 'https://image-cdn-ak.spotifycdn.com/image/ab67616d00001e02e319baafd16e84f0408af2a0' }] },
+    });
+  }
   if (!store.get('refresh')) return setupScreen();
   playerScreen();
   poll();
