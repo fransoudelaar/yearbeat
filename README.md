@@ -2,66 +2,94 @@
 
 Practicing for [Hitster](https://hitstergame.com)? Yearbeat shows the **original release year** of the song you're playing on Spotify, so you pick up release years while you work.
 
-Spotify often shows the year of a remaster or compilation (*Hotel California – 2013 Remaster*), but Hitster uses the original release year (1976). That's why Yearbeat looks up the earliest release year on [MusicBrainz](https://musicbrainz.org).
+Spotify often shows the year of a remaster or compilation (*Bohemian Rhapsody – Remastered 2011*), but Hitster uses the original release year (1975). That's why Yearbeat looks up the earliest release year on [MusicBrainz](https://musicbrainz.org).
 
-There are two versions:
+![Yearbeat in the Mac menu bar](docs/menubar.png)
 
-| Mac menu bar | Web app |
-|---|---|
-| ![Menu bar](docs/swiftbar.png) | ![Web app](docs/web.png) |
+![Yearbeat web app with quiz modes](docs/web.png)
 
-## 1. Mac menu bar (recommended)
+There are two ways to use it. You **don't need to download or clone this repository** for either of them:
 
-Shows `🎵 1976` in your menu bar. You don't need a Spotify developer account, but you do need the Spotify desktop app.
+| | 🖥️ Mac menu bar | 🌐 Web app |
+|---|---|---|
+| Works on | macOS | Any browser: Mac, Windows, iPhone, Android |
+| You need | The Spotify desktop app | Spotify Premium + a free Spotify developer app |
+| Setup time | 1 minute | About 5 minutes |
 
-1. Install [SwiftBar](https://github.com/swiftbar/SwiftBar): `brew install --cask swiftbar`
-2. Download the plugin into your SwiftBar plugin folder and make it executable:
+## 🖥️ Mac menu bar
+
+### Install
+
+1. Open **Terminal**: press `⌘ Space`, type `Terminal` and press `Enter`.
+2. Copy the line below, paste it into Terminal and press `Enter`:
    ```bash
-   mkdir -p ~/SwiftBar
-   curl -o ~/SwiftBar/yearbeat.5s.js https://raw.githubusercontent.com/fransoudelaar/yearbeat/main/swiftbar/yearbeat.5s.js
-   chmod +x ~/SwiftBar/yearbeat.5s.js
+   curl -fsSL https://raw.githubusercontent.com/fransoudelaar/yearbeat/main/install.sh | bash
    ```
-3. Start SwiftBar and choose `~/SwiftBar` as the plugin folder. The first time, macOS asks whether SwiftBar may control Spotify. Click **OK**.
+   This installs [SwiftBar](https://github.com/swiftbar/SwiftBar) (a free, open-source menu bar tool) together with the Yearbeat plugin. Curious what it does? [Read the script](install.sh).
+3. If SwiftBar asks you to choose a plugin folder, pick the `SwiftBar` folder in your home folder.
+4. Play a song in the Spotify app. After a few seconds, `🎵 1975` appears in your menu bar.
+5. If macOS asks whether *SwiftBar* may control *Spotify*, click **OK**.
 
-**Quiz mode:** choose *🙈 Quizmodus aanzetten* in the menu. The menu bar then shows `🎵 ?`, and the year is tucked away under *Onthul jaartal* (reveal year).
+### Quiz mode
 
-## 2. Web app (Mac, Windows, iPhone, Android)
+Click `🎵` → **🙈 Quizmodus** and choose a level, based on the Hitster rules:
 
-👉 **https://fransoudelaar.github.io/yearbeat/** ([try the demo](https://fransoudelaar.github.io/yearbeat/?demo))
+| Level | Menu bar shows | How to reveal |
+|---|---|---|
+| **Raad alles** (guess everything) | `🎵 ?` | Title and artist under *Onthul nummer*, year under *Onthul jaartal* |
+| **Raad alleen het jaar** (guess the year) | `🎵 ?` | Year under *Onthul jaartal* |
+| **Uit** (off) | `🎵 1975` | |
 
-Shows the year in big digits, with the album cover. On iPhone, use *Share → Add to Home Screen* to use it like an app.
+### Uninstall
 
-**Quiz mode:** the 🙈 button switches between three modes:
-- **off**
-- **guess the year**: the year is hidden, just like in Hitster
-- **guess the song**: title, artist and cover are hidden
+Delete `~/SwiftBar/yearbeat.5s.js`. If you don't use SwiftBar for anything else, also move SwiftBar from your Applications folder to the Bin.
 
-Tap a hidden part to reveal it. It hides again when the next song starts.
+## 🌐 Web app
 
-![Quiz mode](docs/web-quiz.png)
+👉 **https://fransoudelaar.github.io/yearbeat/** ([try the demo first](https://fransoudelaar.github.io/yearbeat/?demo), no login needed)
 
-### Setup
+On iPhone, tap *Share → Add to Home Screen* to use it like an app.
 
-Spotify lets at most 5 people use a developer app, so everyone creates their own (free) Spotify app once. It takes about 2 minutes and requires Spotify Premium:
+### Setup (one-time)
 
-1. Go to [developer.spotify.com/dashboard](https://developer.spotify.com/dashboard) and click **Create app**.
-2. Enter a name, tick **Web API**, and set the Redirect URI to `https://fransoudelaar.github.io/yearbeat/`
-3. Copy the **Client ID**, paste it into the web app and log in.
+Spotify only lets 5 people use each developer app, so everyone creates their own. It's free, but you need Spotify Premium.
+
+1. Go to [developer.spotify.com/dashboard](https://developer.spotify.com/dashboard) and log in with your Spotify account.
+2. Click **Create app** and fill in:
+   - **App name:** `Yearbeat`
+   - **App description:** anything, for example `Hitster practice`
+   - **Redirect URI:** `https://fransoudelaar.github.io/yearbeat/` (click **Add**)
+   - **Which API/SDKs are you planning to use?** tick **Web API**
+3. Accept the terms and click **Save**.
+4. Copy the **Client ID** shown on your app's page.
+5. Open [the web app](https://fransoudelaar.github.io/yearbeat/), paste the Client ID and click **Inloggen met Spotify** (log in with Spotify).
 
 Your data stays in your own browser. There's no server, and the app only talks to Spotify and MusicBrainz.
 
-### Run locally
+### Quiz mode
 
-```bash
-./start.command   # opens http://127.0.0.1:8888/
-```
-Then add `http://127.0.0.1:8888/` as a Redirect URI in your Spotify app.
+The 🙈 button at the bottom switches between:
+- **Quiz: raad alles** (guess everything): title, artist, cover and year are hidden.
+- **Quiz: raad het jaar** (guess the year): only the year is hidden.
+- **Quizmodus: uit** (off)
+
+Tap a hidden part to reveal it. Everything is hidden again when the next song starts.
 
 ## How accurate is the year?
 
-Usually it's right, but not always. MusicBrainz sometimes knows a demo or early release that came out before the official single. If you're unsure, check *Bekijk op MusicBrainz* (view on MusicBrainz) in the menu.
+Usually it's right, but not always. MusicBrainz sometimes knows a demo or early release that came out before the official single. In the web app, the small text under the year shows both Spotify's album year and the MusicBrainz year. In the menu bar, click *Bekijk op MusicBrainz* (view on MusicBrainz).
 
 > The app interface is in Dutch; the years are universal. 🇳🇱
+
+## For developers
+
+```bash
+git clone https://github.com/fransoudelaar/yearbeat.git
+cd yearbeat
+./start.command   # serves the web app on http://127.0.0.1:8888/
+```
+
+Add `http://127.0.0.1:8888/` as an extra Redirect URI in your Spotify app. The menu bar plugin is [`swiftbar/yearbeat.5s.js`](swiftbar/yearbeat.5s.js). The screenshots are rendered from [`docs/mockups`](docs/mockups).
 
 ---
 

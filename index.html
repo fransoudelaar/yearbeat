@@ -148,21 +148,24 @@ function playerScreen() {
     el.onclick = () => el.classList.add('revealed');
   }
   document.getElementById('hide').onclick = () => {
-    setQuiz(QUIZ_MODES[(QUIZ_MODES.findIndex(m => m.id === store.get('quiz')) + 1) % QUIZ_MODES.length].id);
+    setQuiz(QUIZ_MODES[(QUIZ_MODES.findIndex(m => m.id === quizMode) + 1) % QUIZ_MODES.length].id);
   };
   setQuiz(store.get('quiz') || 'off');
 }
 
+// Follows the Hitster rules: guess everything (title, artist and year), or only the year.
 const QUIZ_MODES = [
-  { id: 'off', label: '🙈 Quizmodus: uit', hint: '' },
-  { id: 'year', label: '🙈 Quiz: raad het jaar', hint: 'Tik op het jaartal om het te onthullen' },
-  { id: 'song', label: '🙈 Quiz: raad het nummer', hint: 'Tik op het nummer om het te onthullen' },
+  { id: 'off', label: '🙈 Quizmodus: uit', classes: '', hint: '' },
+  { id: 'all', label: '🙈 Quiz: raad alles', classes: 'quiz-song quiz-year', hint: 'Raad titel, artiest en jaar. Tik om te onthullen.' },
+  { id: 'year', label: '🙈 Quiz: raad het jaar', classes: 'quiz-year', hint: 'Raad het jaar. Tik op het vraagteken om te onthullen.' },
 ];
+let quizMode = 'off';
 
-function setQuiz(id) {
+function setQuiz(id, persist = true) {
   const mode = QUIZ_MODES.find(m => m.id === id) || QUIZ_MODES[0];
-  store.set('quiz', mode.id);
-  document.body.className = mode.id === 'off' ? '' : 'quiz-' + mode.id;
+  quizMode = mode.id;
+  if (persist) store.set('quiz', mode.id);
+  document.body.className = mode.classes;
   document.getElementById('hide').textContent = mode.label;
   document.getElementById('hint').textContent = mode.hint;
   hideAgain();
@@ -244,7 +247,7 @@ async function onTrack(t) {
   if (params.get('error')) return setupScreen('Spotify: ' + params.get('error'));
   if (params.has('demo')) {
     playerScreen();
-    if (params.get('quiz')) setQuiz(params.get('quiz'));
+    if (params.get('quiz')) setQuiz(params.get('quiz'), false);
     return onTrack({
       id: 'demo', name: 'Bohemian Rhapsody - Remastered 2011', artists: [{ name: 'Queen' }],
       external_ids: { isrc: 'GBUM71029604' },

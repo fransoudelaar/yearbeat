@@ -55,15 +55,42 @@ function lookupYear(title, artist) {
   return undefined;
 }
 
-function run() {
+const QUIZ_MODES = [
+  ['off', 'Uit'],
+  ['all', 'Raad alles (titel, artiest en jaar)'],
+  ['year', 'Raad alleen het jaar'],
+];
+
+function getQuiz() {
+  const s = $.NSString.stringWithContentsOfFileEncodingError(QUIZ_FLAG, $.NSUTF8StringEncoding, null);
+  const mode = s.isNil() ? 'off' : s.js.trim();
+  return QUIZ_MODES.some(m => m[0] === mode) ? mode : 'off';
+}
+
+function setQuiz(mode) {
+  if (mode === 'off') $.NSFileManager.defaultManager.removeItemAtPathError(QUIZ_FLAG, null);
+  else $(mode).writeToFileAtomicallyEncodingError(QUIZ_FLAG, true, $.NSUTF8StringEncoding, null);
+}
+
+function quizMenu(current) {
+  const self = $.NSProcessInfo.processInfo.environment.objectForKey('SWIFTBAR_PLUGIN_PATH');
+  const script = self.isNil() ? null : self.js;
+  return ['---', '🙈 Quizmodus'].concat(QUIZ_MODES.map(([id, title]) =>
+    `--${title} | checked=${id === current}` +
+    (script ? ` bash=${script} param1=quiz param2=${id} terminal=false refresh=true` : ''))).join('\n');
+}
+
+function run(argv) {
+  if (argv[0] === 'quiz') { setQuiz(argv[1]); return ''; }
+  const quiz = getQuiz();
   const spotify = Application('Spotify');
-  if (!spotify.running()) return '🎵\n---\nSpotify is niet geopend';
+  if (!spotify.running()) return '🎵\n---\nSpotify is niet geopend\n' + quizMenu(quiz);
   const state = spotify.playerState();
-  if (state === 'stopped') return '🎵\n---\nEr speelt niets';
+  if (state === 'stopped') return '🎵\n---\nEr speelt niets\n' + quizMenu(quiz);
 
   const track = spotify.currentTrack;
   const id = track.id();
-  if (!id.startsWith('spotify:track:')) return '🎵\n---\nGeen muzieknummer';
+  if (!id.startsWith('spotify:track:')) return '🎵\n---\nGeen muzieknummer\n' + quizMenu(quiz);
   const name = track.name(), artist = track.artist();
 
   const cache = readCache();
@@ -74,22 +101,17 @@ function run() {
   }
 
   const label = year ? String(year) : (year === null ? '????' : '…');
-  const quiz = $.NSFileManager.defaultManager.fileExistsAtPath(QUIZ_FLAG);
   const clean = s => s.replace(/\|/g, '/');
   const mbUrl = 'https://musicbrainz.org/search?type=recording&query=' +
     encodeURIComponent(`"${cleanTitle(name)}" AND artist:"${artist}"`);
+  const song = [clean(name), `${clean(artist)} | color=gray`];
   return [
-    `🎵 ${quiz ? '?' : label}${state === 'paused' ? ' ⏸' : ''}`,
+    `🎵 ${quiz === 'off' ? label : '?'}${state === 'paused' ? ' ⏸' : ''}`,
     '---',
-    `${clean(name)}`,
-    `${clean(artist)} | color=gray`,
+    ...(quiz === 'all' ? ['Onthul nummer', ...song.map(l => '--' + l)] : song),
+    quiz !== 'off' ? `Onthul jaartal\n--${label}` : '',
     year === null ? 'Niet gevonden in MusicBrainz | color=gray' : '',
-    quiz ? 'Onthul jaartal' : '',
-    quiz ? `--${label}` : '',
     `Bekijk op MusicBrainz | href=${mbUrl}`,
-    '---',
-    quiz
-      ? `🙈 Quizmodus uitzetten | bash=/bin/rm param1=-f param2=${QUIZ_FLAG} terminal=false refresh=true`
-      : `🙈 Quizmodus aanzetten | bash=/usr/bin/touch param1=${QUIZ_FLAG} terminal=false refresh=true`,
+    quizMenu(quiz),
   ].filter(Boolean).join('\n');
 }
