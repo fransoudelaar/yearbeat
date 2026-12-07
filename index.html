@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Hitster Jaar</title>
+<style>
+  :root { color-scheme: dark; }
+  body { margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center;
+         font-family: -apple-system, system-ui, sans-serif; background: #111; color: #eee; text-align: center; }
+  main { padding: 2rem; max-width: 40rem; width: 100%; }
+  #year { font-size: clamp(5rem, 25vw, 12rem); font-weight: 800; line-height: 1; color: #1ed760; }
+  #year.pending { color: #555; }
+  #track { font-size: 1.4rem; margin-top: 1rem; }
+  #artist { color: #aaa; margin-top: .3rem; }
+  #detail { color: #777; font-size: .9rem; margin-top: 1.2rem; }
+  img { width: 140px; border-radius: 8px; margin-bottom: 1.5rem; }
+  button, input { font-size: 1rem; padding: .6rem 1rem; border-radius: 8px; border: 1px solid #444; background: #222; color: #eee; }
+  button { background: #1ed760; color: #000; border: 0; font-weight: 700; cursor: pointer; }
+  input { width: 100%; box-sizing: border-box; margin: .8rem 0; }
+  code { background: #222; padding: .1rem .3rem; border-radius: 4px; }
+  #hide { position: fixed; bottom: 1rem; right: 1rem; background: #333; color: #aaa; font-weight: 400; font-size: .8rem; }
+  .blur #track, .blur #artist, .blur img, .blur #detail { filter: blur(12px); }
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script>
+const SCOPES = 'user-read-currently-playing user-read-playback-state';
+const REDIRECT_URI = location.origin + location.pathname;
+const app = document.getElementById('app');
+const store = {
+  get: k => localStorage.getItem('hj_' + k),
+  set: (k, v) => localStorage.setItem('hj_' + k, v),
+  del: k => localStorage.removeItem('hj_' + k),
+};
+
+// ---------- Spotify auth (PKCE) ----------
+const b64url = buf => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+
+async function login() {
+  const verifier = b64url(crypto.getRandomValues(new Uint8Array(64)));
+  const challenge = b64url(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier)));
+  store.set('verifier', verifier);
+  location.href = 'https://accounts.spotify.com/authorize?' + new URLSearchParams({
+    response_type: 'code', client_id: store.get('client_id'), scope: SCOPES,
+    code_challenge_method: 'S256', code_challenge: challenge, redirect_uri: REDIRECT_URI,
+  });
+}
+
+async function tokenRequest(params) {
+  const res = await fetch('https://accounts.spotify.com/api/token', {
+    method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: new URLSearchParams({ client_id: store.get('client_id'), ...params }),
+  });
+  if (!res.ok) throw new Error('Token-fout: ' + await res.text());
+  const t = await res.json();
+  store.set('access', t.access_token);
+  if (t.refresh_token) store.set('refresh', t.refresh_token);
+  store.set('expires', Date.now() + (t.expires_in - 60) * 1000);
+}
+
+async function accessToken() {
+  if (Date.now() > +store.get('expires')) await tokenRequest({ grant_type: 'refresh_token', refresh_token: store.get('refresh') });
+  return store.get('access');
+}
+
+// ---------- MusicBrainz ----------
+const MB = 'https://musicbrainz.org/ws/2/';
+let lastMb = 0;
+async function mb(path, params, attempt = 0) {
+  const wait = 1100 - (Date.now() - lastMb);
+  if (wait > 0) await new Promise(r => setTimeout(r, wait));
+  lastMb = Date.now();
+  const res = await fetch(MB + path + '?' + new URLSearchParams({ fmt: 'json', ...params }));
+  if (res.status === 503 && attempt < 4) {
+    await new Promise(r => setTimeout(r, 1500 * (attempt + 1)));
+    return mb(path, params, attempt + 1);
+  }
+  if (!res.ok) throw new Error('MusicBrainz ' + res.status);
+  return res.json();
+}
+
+const norm = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]/g, '');
+const cleanTitle = t => t
+  .replace(/\s+-\s+.*(remaster|version|mix|edit|live|mono|stereo|single|radio|anniversary|deluxe).*$/i, '')
+  .replace(/\s*[\(\[][^\)\]]*(remaster|version|mix|edit|mono|stereo|single|radio|anniversary|deluxe|feat\.?)[^\)\]]*[\)\]]/gi, '')
+  .trim();
+const yearOf = d => d ? parseInt(d.slice(0, 4), 10) : null;
+const esc = s => s.replace(/["\\]/g, '\\$&');
+
+async function originalYear(track) {
+  const years = [];
+  const isrc = track.external_ids?.isrc;
+  if (isrc) {
+    try {
+      const d = await mb('isrc/' + isrc, {});
+      d.recordings.forEach(r => years.push(yearOf(r['first-release-date'])));
+    } catch (e) { console.warn(e); }
+  }
+  const artist = track.artists[0].name;
+  const title = cleanTitle(track.name);
+  try {
+    const d = await mb('recording', { query: `recording:"${esc(title)}" AND artist:"${esc(artist)}"`, limit: 50 });
+    d.recordings
+      .filter(r => r.score >= 90 && !r.video && norm(r.title) === norm(title)
+        && r['artist-credit']?.some(c => norm(c.name) === norm(artist) || norm(c.artist?.name || '') === norm(artist)))
+      .forEach(r => years.push(yearOf(r['first-release-date'])));
+  } catch (e) { console.warn(e); }
+  const valid = years.filter(y => y && y > 1900);
+  return valid.length ? Math.min(...valid) : null;
+}
+
+// ---------- UI ----------
+function setupScreen(msg = '') {
+  app.innerHTML = `
+    <h1>🎄 Hitster Jaar</h1>
+    <p>Maak een app aan op <a href="https://developer.spotify.com/dashboard" target="_blank">developer.spotify.com/dashboard</a>
+       (vink <b>Web API</b> aan) en voeg deze Redirect URI toe:</p>
+    <p><code>${REDIRECT_URI}</code></p>
+    <input id="cid" placeholder="Client ID" value="${store.get('client_id') || ''}">
+    <button id="go">Inloggen met Spotify</button>
+    <p style="color:#e66">${msg}</p>`;
+  document.getElementById('go').onclick = () => {
+    store.set('client_id', document.getElementById('cid').value.trim());
+    login();
+  };
+}
+
+function playerScreen() {
+  app.innerHTML = `
+    <img id="cover" hidden>
+    <div id="year" class="pending">····</div>
+    <div id="track">Wachten op Spotify…</div>
+    <div id="artist"></div>
+    <div id="detail"></div>
+    <button id="hide" title="Verberg titel en artiest om jezelf te testen">🙈 Quizmodus</button>`;
+  document.getElementById('hide').onclick = () => document.body.classList.toggle('blur');
+}
+
+const cache = JSON.parse(store.get('cache') || '{}');
+let currentId = null;
+
+async function poll() {
+  try {
+    const res = await fetch('https://api.spotify.com/v1/me/player/currently-playing', {
+      headers: { Authorization: 'Bearer ' + await accessToken() },
+    });
+    if (res.status === 401) { store.del('access'); store.set('expires', 0); return; }
+    if (res.status === 204) { show(null); return; }
+    const data = await res.json();
+    if (!data.item || data.currently_playing_type !== 'track') { show(null); return; }
+    if (data.item.id !== currentId) await onTrack(data.item);
+  } catch (e) {
+    console.error(e);
+    document.getElementById('detail').textContent = e.message;
+  }
+}
+
+function show(t) {
+  if (t) return;
+  currentId = null;
+  document.getElementById('year').textContent = '····';
+  document.getElementById('year').className = 'pending';
+  document.getElementById('track').textContent = 'Er speelt niets';
+  document.getElementById('artist').textContent = '';
+  document.getElementById('detail').textContent = '';
+  document.getElementById('cover').hidden = true;
+}
+
+async function onTrack(t) {
+  currentId = t.id;
+  const albumYear = yearOf(t.album.release_date);
+  const $ = id => document.getElementById(id);
+  $('track').textContent = t.name;
+  $('artist').textContent = t.artists.map(a => a.name).join(', ');
+  const cover = $('cover');
+  cover.src = t.album.images?.[1]?.url || t.album.images?.[0]?.url || '';
+  cover.hidden = !cover.src;
+  $('year').className = 'pending';
+  $('year').textContent = albumYear ?? '····';
+  $('detail').textContent = 'Origineel jaar opzoeken in MusicBrainz…';
+
+  let year = cache[t.id];
+  if (!year) {
+    year = await originalYear(t);
+    if (year) {
+      cache[t.id] = year;
+      store.set('cache', JSON.stringify(cache));
+    }
+  }
+  if (currentId !== t.id) return;
+  const best = year && albumYear ? Math.min(year, albumYear) : (year || albumYear);
+  $('year').textContent = best ?? '?';
+  $('year').className = '';
+  $('detail').textContent = `Album (${t.album.name}): ${albumYear ?? '?'} · MusicBrainz: ${year ?? 'niet gevonden'}`;
+}
+
+// ---------- start ----------
+(async () => {
+  const params = new URLSearchParams(location.search);
+  if (params.get('code')) {
+    try {
+      await tokenRequest({ grant_type: 'authorization_code', code: params.get('code'),
+        redirect_uri: REDIRECT_URI, code_verifier: store.get('verifier') });
+    } catch (e) { history.replaceState(null, '', REDIRECT_URI); return setupScreen(e.message); }
+    history.replaceState(null, '', REDIRECT_URI);
+  }
+  if (params.get('error')) return setupScreen('Spotify: ' + params.get('error'));
+  if (!store.get('refresh')) return setupScreen();
+  playerScreen();
+  poll();
+  setInterval(poll, 3000);
+})();
+</script>
+</body>
+</html>
