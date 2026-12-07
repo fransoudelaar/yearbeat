@@ -120,7 +120,7 @@ async function originalYear(track) {
 // ---------- UI ----------
 function setupScreen(msg = '') {
   app.innerHTML = `
-    <h1>🎄 Yearbeat</h1>
+    <h1>🎧 Yearbeat</h1>
     <p>Maak een app aan op <a href="https://developer.spotify.com/dashboard" target="_blank">developer.spotify.com/dashboard</a>
        (vink <b>Web API</b> aan) en voeg deze Redirect URI toe:</p>
     <p><code>${REDIRECT_URI}</code></p>
@@ -249,10 +249,9 @@ async function onTrack(t) {
     playerScreen();
     if (params.get('quiz')) setQuiz(params.get('quiz'), false);
     return onTrack({
-      id: 'demo', name: 'Bohemian Rhapsody - Remastered 2011', artists: [{ name: 'Queen' }],
-      external_ids: { isrc: 'GBUM71029604' },
-      album: { name: 'A Night At The Opera (2011 Remaster)', release_date: '2011-01-01',
-        images: [{ url: 'https://image-cdn-ak.spotifycdn.com/image/ab67616d00001e02e319baafd16e84f0408af2a0' }] },
+      id: 'demo', name: 'Piano Man', artists: [{ name: 'Billy Joel' }],
+      album: { name: 'Piano Man', release_date: '1973-11-09',
+        images: [{ url: 'https://i.scdn.co/image/ab67616d0000b273aff4aef671b2510be7c115b3' }] },
     });
   }
   if (!store.get('refresh')) return setupScreen();

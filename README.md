@@ -1,4 +1,4 @@
-# 🎄 Yearbeat
+# 🎧 Yearbeat
 
 Practicing for [Hitster](https://hitstergame.com)? Yearbeat shows the **original release year** of the song you're playing on Spotify, so you pick up release years while you work.
 
@@ -27,7 +27,7 @@ There are two ways to use it. You **don't need to download or clone this reposit
    ```
    This installs [SwiftBar](https://github.com/swiftbar/SwiftBar) (a free, open-source menu bar tool) together with the Yearbeat plugin. Curious what it does? [Read the script](install.sh).
 3. If SwiftBar asks you to choose a plugin folder, pick the `SwiftBar` folder in your home folder.
-4. Play a song in the Spotify app. After a few seconds, `🎵 1975` appears in your menu bar.
+4. Play a song in the Spotify app. After a few seconds, `🎵 1973` appears in your menu bar.
 5. If macOS asks whether *SwiftBar* may control *Spotify*, click **OK**.
 
 ### Quiz mode
@@ -38,7 +38,7 @@ Click `🎵` → **🙈 Quizmodus** and choose a level, based on the Hitster rul
 |---|---|---|
 | **Raad alles** (guess everything) | `🎵 ?` | Title and artist under *Onthul nummer*, year under *Onthul jaartal* |
 | **Raad alleen het jaar** (guess the year) | `🎵 ?` | Year under *Onthul jaartal* |
-| **Uit** (off) | `🎵 1975` | |
+| **Uit** (off) | `🎵 1973` | |
 
 ### Uninstall
 
