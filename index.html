@@ -45,7 +45,7 @@ const LANG = (new URLSearchParams(location.search).get('lang')
 const T = {
   en: {
     setup: 'Create an app at <a href="https://developer.spotify.com/dashboard" target="_blank">developer.spotify.com/dashboard</a> (tick <b>Web API</b>) and add this Redirect URI:',
-    login: 'Log in with Spotify', demo: 'Try the demo first', tokenError: 'Token error: ',
+    by: 'Made by', login: 'Log in with Spotify', demo: 'Try the demo first', tokenError: 'Token error: ',
     waiting: 'Waiting for Spotify…', nothing: 'Nothing is playing', looking: 'Looking up the original year on MusicBrainz…',
     notFound: 'not found',
     quizOff: '🙈 Quiz mode: off', quizAll: '🙈 Quiz: guess everything', quizYear: '🙈 Quiz: guess the year',
@@ -53,7 +53,7 @@ const T = {
   },
   nl: {
     setup: 'Maak een app aan op <a href="https://developer.spotify.com/dashboard" target="_blank">developer.spotify.com/dashboard</a> (vink <b>Web API</b> aan) en voeg deze Redirect URI toe:',
-    login: 'Inloggen met Spotify', demo: 'Bekijk eerst een demo', tokenError: 'Token-fout: ',
+    by: 'Gemaakt door', login: 'Inloggen met Spotify', demo: 'Bekijk eerst een demo', tokenError: 'Token-fout: ',
     waiting: 'Wachten op Spotify…', nothing: 'Er speelt niets', looking: 'Origineel jaar opzoeken in MusicBrainz…',
     notFound: 'niet gevonden',
     quizOff: '🙈 Quizmodus: uit', quizAll: '🙈 Quiz: raad alles', quizYear: '🙈 Quiz: raad het jaar',
@@ -152,7 +152,8 @@ function setupScreen(msg = '') {
     <input id="cid" placeholder="Client ID" value="${store.get('client_id') || ''}">
     <button id="go">${T.login}</button>
     <p style="color:#e66">${msg}</p>
-    <p><a href="?demo" style="color:#aaa">${T.demo}</a></p>`;
+    <p><a href="?demo" style="color:#aaa">${T.demo}</a></p>
+    <p style="margin-top:3rem;font-size:.85rem;color:#666">${T.by} <a href="https://fransoudelaar.nl" target="_blank" style="color:#888">Frans Oudelaar</a> · <a href="https://github.com/fransoudelaar/yearbeat" target="_blank" style="color:#888">GitHub</a></p>`;
   const cid = document.getElementById('cid'), go = document.getElementById('go');
   const validate = () => { go.disabled = !/^[0-9a-f]{32}$/i.test(cid.value.trim()); };
   cid.oninput = validate;

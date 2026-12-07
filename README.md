@@ -95,4 +95,4 @@ Add `http://127.0.0.1:8888/` as an extra Redirect URI in your Spotify app. The m
 
 ---
 
-Made with ❤️ and GitHub Copilot. Release data from [MusicBrainz](https://musicbrainz.org) (CC0). Not affiliated with Hitster or Spotify.
+Made with ❤️ and GitHub Copilot by [Frans Oudelaar](https://fransoudelaar.nl). Release data from [MusicBrainz](https://musicbrainz.org) (CC0). Not affiliated with Hitster or Spotify.
