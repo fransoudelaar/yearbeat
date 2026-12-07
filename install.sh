@@ -27,7 +27,7 @@ else
   if [[ -w /Applications ]]; then dest=/Applications; else dest="$HOME/Applications"; mkdir -p "$dest"; fi
   mv "$tmp/SwiftBar.app" "$dest/"
   rm -rf "$tmp"
-  echo "✅ SwiftBar installed in $dest"
+  echo "✅ SwiftBar installed in ${dest}"
 fi
 
 # 2. Plugin folder: reuse an existing SwiftBar setup, otherwise use ~/SwiftBar
@@ -39,7 +39,7 @@ fi
 mkdir -p "$plugin_dir"
 
 # 3. Plugin
-echo "⬇️  Installing the Yearbeat plugin in $plugin_dir…"
+echo "⬇️  Installing the Yearbeat plugin in ${plugin_dir}…"
 rm -f "$plugin_dir/yearbeat.5s.js"
 curl -fsSL -o "$plugin_dir/yearbeat.5s.js" "$PLUGIN_URL"
 chmod +x "$plugin_dir/yearbeat.5s.js"
